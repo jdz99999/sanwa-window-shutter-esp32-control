@@ -32,9 +32,14 @@ You need:
 | 技適 | `001-P01162` (W30) or `001-P01326` (WT30) |
 | Market | Japan — 426 MHz 特定小電力, ARIB STD-T67 |
 
-If your remote says something else — `Telis`, `Situo`, `RAX-`, `SNR-`, `HY-` —
-this will not work. Sanwa's window-shutter range includes rebadged Somfy units
-that speak a different protocol entirely.
+If your remote says anything else — `Telis`, `Situo`, `MTR-`, `SNR-`, `HY-`,
+`RAX-` — this will not work.
+
+Sanwa's window-shutter remote list also includes several **Somfy** models
+(`Telis 1 RTS 426`, `Telis 4 RTS 426`, `Situo1RTSPURE426`), carried under
+Somfy's own product names rather than rebadged. Those are RTS, a different
+protocol, and Somfy Japan holds their type approvals. The remaining families
+in that list have not been examined at all — assume nothing about them.
 
 ---
 
@@ -285,9 +290,14 @@ CODE   0000ABCD      <- この番号を使います
 | 技適番号 | `001-P01162`（W30）/ `001-P01326`（WT30） |
 | 周波数帯 | 426 MHz 特定小電力、ARIB STD-T67 |
 
-`Telis` `Situo` `RAX-` `SNR-` `HY-` などと書かれている場合は動作しません。
-三和の窓シャッター用リモコンには Somfy 製の OEM 品も含まれており、
-それらはプロトコルが異なります。
+`Telis` `Situo` `MTR-` `SNR-` `HY-` `RAX-` などと書かれている場合は
+動作しません。
+
+三和の窓シャッター用リモコンの一覧には **Somfy** 製の機種
+（`Telis 1 RTS 426` / `Telis 4 RTS 426` / `Situo1RTSPURE426`）も
+含まれていますが、これらは Somfy の製品名のまま扱われており、
+OEM として型番を変えたものではありません。方式は RTS で別物です。
+それ以外の機種については未調査です。
 
 ### できること
 
