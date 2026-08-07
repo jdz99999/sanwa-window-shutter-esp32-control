@@ -1,0 +1,161 @@
+# ===========================================================================
+#  Sanwa MRX-W30 window shutters -> Home Assistant
+#  ESPHome configuration. See README.md.
+#
+#  Copy secrets.yaml.example to secrets.yaml and fill it in before building.
+#  Put your remotes' CODEs in SHUTTERS[] in sanwa_window_shutter.h.
+#
+#  The cover/button entries below must match SHUTTERS[] one for one, in the
+#  same order — index 0 here is row 0 there. Add or remove blocks to match
+#  how many shutters you have.
+# ===========================================================================
+
+esphome:
+  name: sanwa-window-shutter
+  friendly_name: Window Shutters
+  includes:
+    - sanwa_window_shutter.h
+  on_boot:
+    priority: -100
+    then:
+      - lambda: g_sanwa.begin();
+
+esp32:
+  board: esp32dev
+  framework:
+    type: arduino
+
+wifi:
+  ssid: !secret wifi_ssid
+  password: !secret wifi_password
+  ap:
+    ssid: "Window Shutters Fallback"
+    password: !secret fallback_password
+
+captive_portal:
+
+logger:
+  level: INFO
+
+api:
+  encryption:
+    key: !secret api_key
+  actions:
+    # Transmit an arbitrary frame. code is DECIMAL here, because Home
+    # Assistant actions take integers: CODE 0000ABCD -> 0x0000ABCD -> 43981.
+    - action: send
+      variables:
+        code: int
+        cmd: int
+        channel: int
+      then:
+        - lambda: g_sanwa.probe((uint32_t)code, (uint16_t)cmd, (uint8_t)channel);
+
+ota:
+  - platform: esphome
+    password: !secret ota_password
+
+web_server:
+  port: 80
+  # version 1 renders entity names inline in the HTML. Version 2 fetches its
+  # UI from https://oi.esphome.io and renders every control UNLABELLED if the
+  # browser cannot reach that host; local: true is meant to embed the asset
+  # but served HTTP 500 on ESPHome 2025.5.2. Change with care.
+  version: 1
+
+# ---------------------------------------------------------------------------
+#  SETUP BUTTONS — needed once, then you can delete them
+# ---------------------------------------------------------------------------
+button:
+  # 1. Run this first. Press a remote about once a second, within a metre.
+  #    Put the number it prints into RF_FREQ_OFFSET_HZ and reflash.
+  #    Nothing will work reliably until you do.
+  - platform: template
+    name: "Calibrate frequency"
+    entity_category: diagnostic
+    icon: mdi:tune-variant
+    on_press:
+      - lambda: g_sanwa.calibrate();
+
+  # 2. Only needed if a shutter does not respond. Tells you which of the four
+  #    channels that remote uses.
+  - platform: template
+    name: "Scan channels"
+    entity_category: diagnostic
+    icon: mdi:radio-tower
+    on_press:
+      - lambda: g_sanwa.scan_channels();
+
+  # 3. Prints the frames for every configured shutter without transmitting.
+  - platform: template
+    name: "Preview frames"
+    entity_category: diagnostic
+    icon: mdi:eye-outline
+    on_press:
+      - lambda: g_sanwa.preview();
+
+  # 4. If everything else looks right and nothing moves, try this once. The
+  #    FSK polarity the receiver expects is not documented.
+  - platform: template
+    name: "Toggle FSK invert"
+    entity_category: diagnostic
+    on_press:
+      - lambda: g_sanwa.set_invert(!g_sanwa.get_invert());
+
+  - platform: template
+    name: "Dump registers"
+    entity_category: diagnostic
+    on_press:
+      - lambda: g_sanwa.dump_regs();
+
+# ---------------------------------------------------------------------------
+#  YOUR SHUTTERS
+#
+#  Transmit only. This device cannot see the shutters, so assumed_state tells
+#  Home Assistant never to trust position and to show discrete open/close
+#  controls instead of a toggle. There is no travel timer and no simulated
+#  state, because a guess is wrong the moment a shutter jams or someone uses
+#  the handheld remote. For real status, fit a contact sensor.
+# ---------------------------------------------------------------------------
+cover:
+  - platform: template
+    name: "Shutter 1"
+    device_class: shutter
+    assumed_state: true
+    has_position: false
+    open_action:  [lambda: 'g_sanwa.open(0);']
+    close_action: [lambda: 'g_sanwa.close(0);']
+    stop_action:  [lambda: 'g_sanwa.stop(0);']
+
+  - platform: template
+    name: "Shutter 2"
+    device_class: shutter
+    assumed_state: true
+    has_position: false
+    open_action:  [lambda: 'g_sanwa.open(1);']
+    close_action: [lambda: 'g_sanwa.close(1);']
+    stop_action:  [lambda: 'g_sanwa.stop(1);']
+
+  - platform: template
+    name: "Shutter 3"
+    device_class: shutter
+    assumed_state: true
+    has_position: false
+    open_action:  [lambda: 'g_sanwa.open(2);']
+    close_action: [lambda: 'g_sanwa.close(2);']
+    stop_action:  [lambda: 'g_sanwa.stop(2);']
+
+# ---------------------------------------------------------------------------
+#  Optional: buttons as well as covers. Buttons are stateless, which some
+#  people find easier to target from an automation. Delete if not wanted.
+# ---------------------------------------------------------------------------
+# button:
+#   - platform: template
+#     name: "Shutter 1 Open"
+#     on_press: [lambda: 'g_sanwa.open(0);']
+#   - platform: template
+#     name: "Shutter 1 Close"
+#     on_press: [lambda: 'g_sanwa.close(0);']
+#   - platform: template
+#     name: "Shutter 1 Stop"
+#     on_press: [lambda: 'g_sanwa.stop(0);']
